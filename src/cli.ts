@@ -638,7 +638,10 @@ function startProxyServer(
   };
 
   try {
-    watcher = fs.watch(routesPath, () => {
+    // RouteStore replaces routes.json atomically. Watch the parent directory so
+    // macOS continues reporting changes after the file's inode is replaced.
+    watcher = fs.watch(store.dir, (_eventType, filename) => {
+      if (filename && filename.toString() !== path.basename(routesPath)) return;
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(reloadRoutes, DEBOUNCE_MS);
     });
